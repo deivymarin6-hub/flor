@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ramo de Flores</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(#001848, #000814);
+      height: 100vh;
+    }
+    .estrella {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: titilar 2s infinite ease-in-out;
+    }
+    @keyframes titilar {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    .luna {
+      position: absolute;
+      top: 50px;
+      right: 80px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, #f0f0f0 70%, #d9d9d9 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 25px #fff;
+    }
+    .nube {
+      position: absolute;
+      background: #ffffffaa;
+      border-radius: 50%;
+      filter: blur(10px);
+      animation: moverNube 60s linear infinite;
+    }
+    @keyframes moverNube {
+      from { transform: translateX(-200px); }
+      to { transform: translateX(100vw); }
+    }
+    .flor {
+      position: absolute;
+      transform: scale(0);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      animation: florecer 3s forwards 4s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .petalo {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      opacity: 0.9;
+    }
+    .centro {
+      width: 25px;
+      height: 25px;
+      background: yellow;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow: inset -3px -3px 6px rgba(0,0,0,0.3);
+    }
+    @keyframes florecer {
+      to { transform: scale(1); }
+    }
+    .fuego {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: red;
+      border-radius: 50%;
+      opacity: 0;
+      animation: explotar 2s forwards;
+    }
+    @keyframes explotar {
+      0% { transform: scale(0.2); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 1; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+    .mensaje {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(148,0,211,0.95);
+      color: #fff;
+      padding: 20px 30px;
+      border-radius: 15px;
+      font-family: Arial, sans-serif;
+      font-size: 20px;
+      display: none;
+      text-align: center;
+      box-shadow: 0 0 15px violet;
+      z-index: 1000;
+    }
+  </style>
+</head>
+<body>
+  <div class="luna"></div>
+  <div class="mensaje" id="mensaje"></div>
+  <script>
+    // Crear estrellas
+    for(let i=0; i<150; i++){
+      const estrella = document.createElement("div");
+      estrella.className = "estrella";
+      estrella.style.top = Math.random() * window.innerHeight + "px";
+      estrella.style.left = Math.random() * window.innerWidth + "px";
+      document.body.appendChild(estrella);
+    }
+    // Crear nubes
+    for(let i=0; i<5; i++){
+      const nube = document.createElement("div");
+      nube.className = "nube";
+      nube.style.width = 100 + Math.random()*100 + "px";
+      nube.style.height = 50 + Math.random()*50 + "px";
+      nube.style.top = 50 + Math.random()*200 + "px";
+      nube.style.left = Math.random()*100 + "vw";
+      document.body.appendChild(nube);
+    }
+
+    // Colores de flores (sin repetición)
+    const colores = ["red", "pink", "yellow", "purple", "orange", "blue", "white", "violet", "gold"];
+
+    let usados = [];
+
+    function obtenerColorUnico() {
+      if(usados.length >= colores.length) usados = [];
+      let color;
+      do {
+        color = colores[Math.floor(Math.random()*colores.length)];
+      } while(usados.includes(color));
+      usados.push(color);
+      return color;
+    }
+
+    // Mensajes de amor para una mujer
+    const mensajes = [
+      "Eres la razón por la que mi corazón sonríe 💖",
+      "Cada día contigo es un regalo, mi amor 🌹",
+      "Tus ojos iluminan mi mundo más que las estrellas ✨",
+      "Mi felicidad está en tu sonrisa 💕",
+      "Eres mi sueño hecho realidad 🌸",
+      "Te amo más de lo que las palabras pueden decir 💜",
+      "Mi vida es más hermosa porque estás en ella 🌼"
+    ];
+
+    const divMensaje = document.getElementById("mensaje");
+
+    // Crear solo 2 filas de flores
+    for(let fila=0; fila<2; fila++){
+      for(let i=0; i<9; i++){
+        const flor = document.createElement("div");
+        flor.className = "flor";
+        flor.style.left = (10 + i*9) + "%";
+        flor.style.bottom = (20 + fila*80) + "px";
+        flor.style.animationDelay = (4 + (fila*9+i)*0.3) + "s";
+
+        let colorUnico = obtenerColorUnico();
+
+        for(let j=0; j<6; j++){
+          const petalo = document.createElement("div");
+          petalo.className = "petalo";
+          petalo.style.background = colorUnico;
+          petalo.style.transform = `rotate(${j*60}deg) translate(25px)`;
+          flor.appendChild(petalo);
+        }
+
+        const centro = document.createElement("div");
+        centro.className = "centro";
+        flor.appendChild(centro);
+
+        // Evento al hacer clic
+        flor.addEventListener("click", ()=>{
+          const mensaje = mensajes[Math.floor(Math.random()*mensajes.length)];
+          divMensaje.textContent = mensaje;
+          divMensaje.style.display = "block";
+          setTimeout(()=>{
+            divMensaje.style.display = "none";
+          }, 3000);
+        });
+
+        document.body.appendChild(flor);
+      }
+    }
+
+    // Crear fuegos artificiales al florecer
+    function lanzarFuegos(){
+      for(let i=0; i<20; i++){
+        const fuego = document.createElement("div");
+        fuego.className = "fuego";
+        fuego.style.left = (window.innerWidth/2 + (Math.random()-0.5)*400) + "px";
+        fuego.style.top = (window.innerHeight/2 - Math.random()*300) + "px";
+        fuego.style.background = ["red","yellow","blue","lime","violet","orange"][Math.floor(Math.random()*6)];
+        document.body.appendChild(fuego);
+        setTimeout(()=>fuego.remove(),2000);
+      }
+    }
+
+    setTimeout(()=>{
+      setInterval(lanzarFuegos, 4000);
+    }, 7000);
+  </script>
+</body>
+</html>
